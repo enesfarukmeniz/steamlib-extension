@@ -19,33 +19,54 @@ export interface FakeSteamOptions {
   failing?: string[];
 }
 
-export function fakeSteam(opts: FakeSteamOptions = {}) {
-  const steamId = opts.steamId === undefined ? '76561198047206902' : opts.steamId;
+export const fakeSteam = ({
+  steamId = '76561198047206902',
+  sessions = [],
+  apps = [],
+  nicknames = [],
+  failing = []
+}: FakeSteamOptions = {}) => {
   const calls: { url: string; method: string; body?: string; credentials?: string }[] = [];
   const json = (body: unknown, status = 200) =>
     Promise.resolve(new Response(JSON.stringify(body), { status: status }));
   const fetch = vi.fn((input: string | URL | Request, init?: RequestInit) => {
     const url = String(input);
+    let method = 'GET';
+    let body: string | undefined = undefined;
+    let credentials: string | undefined = undefined;
+    if (init) {
+      if (init.method) {
+        method = init.method;
+      }
+      if (init.body) {
+        body = init.body.toString();
+      }
+      credentials = init.credentials;
+    }
     calls.push({
       url: url,
-      method: init?.method ?? 'GET',
-      body: init?.body?.toString(),
-      credentials: init?.credentials
+      method: method,
+      body: body,
+      credentials: credentials
     });
     const path = new URL(url).pathname;
-    if (opts.failing?.some((f) => path.includes(f))) {
+    if (failing.some((f) => path.includes(f))) {
       return json({}, 500);
     }
     if (path === '/pointssummary/ajaxgetasyncconfig') {
+      let data = {};
+      if (steamId) {
+        data = { webapi_token: tokenFor(steamId) };
+      }
       return json({
         success: 1,
-        data: steamId ? { webapi_token: tokenFor(steamId) } : {}
+        data: data
       });
     }
     if (path.endsWith('/GetAllClientLogonInfo/v1/')) {
       return json({
         response: {
-          sessions: opts.sessions ?? [],
+          sessions: sessions,
           refetch_interval_sec: 300
         }
       });
@@ -53,7 +74,7 @@ export function fakeSteam(opts: FakeSteamOptions = {}) {
     if (path.endsWith('/GetClientAppList/v1/')) {
       return json({
         response: {
-          apps: opts.apps ?? [],
+          apps: apps,
           bytes_available: '230963023872',
           refetch_interval_sec_full: 3600,
           refetch_interval_sec_changing: 60,
@@ -62,7 +83,7 @@ export function fakeSteam(opts: FakeSteamOptions = {}) {
       });
     }
     if (path.endsWith('/GetNicknameList/v1/')) {
-      return json({ response: { nicknames: opts.nicknames ?? [] } });
+      return json({ response: { nicknames: nicknames } });
     }
     if (path.endsWith('/InstallClientApp/v1/') || path.endsWith('/UninstallClientApp/v1/')) {
       return json({ response: {} });
@@ -73,4 +94,4 @@ export function fakeSteam(opts: FakeSteamOptions = {}) {
     fetch: fetch,
     calls: calls
   };
-}
+};

@@ -16,13 +16,16 @@ import {
   type Fetch
 } from './steam';
 
-export async function handle(
+export const handle = async (
   req: ExtensionRequest,
   deps: { fetch: Fetch; version: string }
-): Promise<ExtensionResult> {
+): Promise<ExtensionResult> => {
   try {
     const token = await getAccessToken(deps.fetch);
-    const browserSteamId = token ? steamIdOfToken(token) : null;
+    let browserSteamId: string | null = null;
+    if (token) {
+      browserSteamId = steamIdOfToken(token);
+    }
     if (req.type === 'hello') {
       const hello: Hello = {
         protocol: PROTOCOL,
@@ -88,10 +91,14 @@ export async function handle(
         };
     }
   } catch (err) {
+    let detail = 'unexpected error';
+    if (err instanceof SteamError) {
+      detail = err.message;
+    }
     return {
       ok: false,
       error: 'steam_error',
-      detail: err instanceof SteamError ? err.message : 'unexpected error'
+      detail: detail
     };
   }
-}
+};

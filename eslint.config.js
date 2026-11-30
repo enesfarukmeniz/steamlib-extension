@@ -36,7 +36,32 @@ export default tseslint.config(
           }
         }
       ],
-      'object-property-newline': ['error', { allowAllPropertiesOnSameLine: false }]
+      'object-property-newline': ['error', { allowAllPropertiesOnSameLine: false }],
+      'no-ternary': 'error',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "LogicalExpression[operator='??']",
+          message: 'Write the default with an explicit if instead of ??.'
+        },
+        {
+          selector: "AssignmentExpression[operator='??=']",
+          message: 'Write the default with an explicit if instead of ??=.'
+        },
+        {
+          selector: 'FunctionDeclaration',
+          message: 'Use an arrow function: const name = (...) => { ... }.'
+        },
+        {
+          selector: ':not(MethodDefinition) > FunctionExpression',
+          message: 'Use an arrow function instead of function () { ... }.'
+        },
+        {
+          selector: 'ChainExpression',
+          message: 'Check for undefined or null with an explicit if instead of ?.'
+        }
+      ],
+      '@typescript-eslint/no-non-null-assertion': 'error'
     }
   }
 );

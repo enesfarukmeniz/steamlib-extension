@@ -131,7 +131,19 @@ describe('snapshot', () => {
           changing: true,
           update_percentage: 42,
           queue_position: 0,
-          bytes_required: '1400000000'
+          bytes_required: '1400000000',
+          bytes_downloaded: '588000000',
+          bytes_to_download: '1400000000',
+          num_downloading: 1,
+          bytes_download_rate: 6000000
+        },
+        {
+          appid: 25,
+          app_type: 'game',
+          installed: true,
+          changing: true,
+          bytes_downloaded: '250',
+          bytes_to_download: '1000'
         },
         {
           appid: 30,
@@ -173,28 +185,53 @@ describe('snapshot', () => {
                 appId: 10,
                 installed: true,
                 changing: false,
+                downloading: false,
                 queued: false,
+                scheduled: false,
                 running: true,
                 progress: null,
-                bytesRequired: 0
+                bytesRequired: 0,
+                bytesDownloaded: null,
+                bytesToDownload: null
               },
               {
                 appId: 20,
                 installed: false,
                 changing: true,
+                downloading: true,
                 queued: true,
+                scheduled: false,
                 running: false,
                 progress: 42,
-                bytesRequired: 1400000000
+                bytesRequired: 1400000000,
+                bytesDownloaded: 588000000,
+                bytesToDownload: 1400000000
+              },
+              {
+                appId: 25,
+                installed: true,
+                changing: true,
+                downloading: false,
+                queued: false,
+                scheduled: false,
+                running: false,
+                progress: 25,
+                bytesRequired: null,
+                bytesDownloaded: 250,
+                bytesToDownload: 1000
               },
               {
                 appId: 30,
                 installed: false,
                 changing: false,
+                downloading: false,
                 queued: false,
+                scheduled: false,
                 running: false,
                 progress: null,
-                bytesRequired: 500
+                bytesRequired: 500,
+                bytesDownloaded: null,
+                bytesToDownload: null
               }
             ]
           }
@@ -202,7 +239,10 @@ describe('snapshot', () => {
       }
     });
     // the token goes to the Web API as a parameter, without cookies
-    const listCall = steam.calls.find((c) => c.url.includes('GetClientAppList'))!;
+    const listCall = steam.calls.find((c) => c.url.includes('GetClientAppList'));
+    if (listCall === undefined) {
+      throw new Error('GetClientAppList was not called');
+    }
     expect(new URL(listCall.url).searchParams.get('client_instanceid')).toBe('1234567890');
     expect(listCall.credentials).toBe('omit');
   });
@@ -284,7 +324,10 @@ describe('install and uninstall', () => {
       ok: true,
       data: null
     });
-    const post = steam.calls.find((c) => c.url.endsWith('/InstallClientApp/v1/'))!;
+    const post = steam.calls.find((c) => c.url.endsWith('/InstallClientApp/v1/'));
+    if (post === undefined) {
+      throw new Error('InstallClientApp was not called');
+    }
     expect(post.method).toBe('POST');
     expect(Object.fromEntries(new URLSearchParams(post.body))).toMatchObject({
       client_instanceid: '1234567890',

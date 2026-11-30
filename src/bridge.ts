@@ -23,15 +23,17 @@ window.addEventListener('message', (event: MessageEvent) => {
       steamId: msg.steamId,
       payload: msg.payload
     })
-    .then((result: ExtensionResult | undefined) =>
-      reply(
-        result ?? {
+    .then((result: ExtensionResult | undefined) => {
+      if (!result) {
+        reply({
           ok: false,
           error: 'steam_error',
           detail: 'no answer'
-        }
-      )
-    )
+        });
+        return;
+      }
+      reply(result);
+    })
     .catch(() =>
       reply({
         ok: false,

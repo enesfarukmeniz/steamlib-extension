@@ -41,10 +41,14 @@ export interface ClientApp {
   appId: number;
   installed: boolean;
   changing: boolean;
+  downloading: boolean;
   queued: boolean;
+  scheduled: boolean;
   running: boolean;
   progress: number | null;
   bytesRequired: number | null;
+  bytesDownloaded: number | null;
+  bytesToDownload: number | null;
 }
 
 export interface Client {
@@ -72,8 +76,8 @@ export interface AppCommand {
 const STEAM_ID = /^7656119\d{10}$/;
 export const isSteamId = (v: unknown): v is string => typeof v === 'string' && STEAM_ID.test(v);
 
-export function isPageMessage(v: unknown): v is PageMessage {
-  if (typeof v !== 'object' || v === null) {
+export const isPageMessage = (v: unknown): v is PageMessage => {
+  if (!v || typeof v !== 'object') {
     return false;
   }
   const m = v as Record<string, unknown>;
@@ -84,10 +88,10 @@ export function isPageMessage(v: unknown): v is PageMessage {
     m.id.length <= 100 &&
     REQUEST_TYPES.includes(m.type as RequestType)
   );
-}
+};
 
-export function isAppCommand(v: unknown): v is AppCommand {
-  if (typeof v !== 'object' || v === null) {
+export const isAppCommand = (v: unknown): v is AppCommand => {
+  if (!v || typeof v !== 'object') {
     return false;
   }
   const c = v as Record<string, unknown>;
@@ -98,4 +102,4 @@ export function isAppCommand(v: unknown): v is AppCommand {
     Number.isSafeInteger(c.appId) &&
     (c.appId as number) > 0
   );
-}
+};

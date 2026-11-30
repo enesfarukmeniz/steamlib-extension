@@ -4,11 +4,20 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 const dev = process.argv.includes('--dev');
 const pkg = JSON.parse(await readFile('package.json', 'utf8'));
 const RELEASE_ORIGINS = ['https://steamlib.meniz.io'];
-const devOrigins = (process.env.ORIGINS ?? 'http://localhost:5173,http://localhost:3100')
+let devOriginList = 'http://localhost:5173,http://localhost:3100';
+if (process.env.ORIGINS) {
+  devOriginList = process.env.ORIGINS;
+}
+const devOrigins = devOriginList
   .split(',')
   .map((o) => o.trim().replace(/\/+$/, ''))
-  .filter(Boolean);
-const origins = dev ? [...RELEASE_ORIGINS, ...devOrigins] : RELEASE_ORIGINS;
+  .filter((o) => o.length > 0);
+let origins = RELEASE_ORIGINS;
+let name = 'steamlib';
+if (dev) {
+  origins = [...RELEASE_ORIGINS, ...devOrigins];
+  name = 'steamlib (development)';
+}
 
 await rm('dist', {
   recursive: true,
@@ -37,7 +46,7 @@ await build({
 
 const manifest = {
   manifest_version: 3,
-  name: dev ? 'steamlib (development)' : 'steamlib',
+  name: name,
   version: pkg.version,
   description: pkg.description,
   homepage_url: 'https://github.com/enesfarukmeniz/steamlib-extension',
@@ -56,4 +65,4 @@ const manifest = {
   ]
 };
 await writeFile('dist/manifest.json', `${JSON.stringify(manifest, null, 2)}\n`);
-console.log(`built ${pkg.version}${dev ? ' (development)' : ''} for ${origins.join(', ')}`);
+console.log(`built ${name} ${pkg.version} for ${origins.join(', ')}`);

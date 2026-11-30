@@ -5,7 +5,10 @@ chrome.runtime.onMessage.addListener((message: ExtensionRequest, sender, sendRes
   if (sender.id !== chrome.runtime.id || !sender.tab) {
     return false;
   }
-  if (!REQUEST_TYPES.includes(message?.type as RequestType)) {
+  if (!message) {
+    return false;
+  }
+  if (!REQUEST_TYPES.includes(message.type as RequestType)) {
     return false;
   }
   void handle(message, {

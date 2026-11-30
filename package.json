@@ -1,6 +1,6 @@
 {
   "name": "steamlib-extension",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "steamlib: see where your games are installed, download or uninstall them remotely, and your friends' nicknames.",
   "license": "MIT",
